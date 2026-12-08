@@ -576,9 +576,15 @@ const track = [...products, ...products, ...products];
     color: var(--color-forest);
   }
 
+  /* En móvil se ve una sola tarjeta completa a la vez */
   @media (max-width: 720px) {
     .catalog__track {
       padding-inline: 20px;
+      gap: 40px;
+    }
+
+    .product-card {
+      width: 100%; /* ancho del carrusel menos sus márgenes */
     }
 
     .catalog__controls {
