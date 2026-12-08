@@ -132,7 +132,8 @@ const track = [...products, ...products, ...products];
       return cards[0].getBoundingClientRect().width + gap;
     };
 
-    const baseOffset = track.scrollWidth / 3;
+    // Inicio del segundo juego de tarjetas: la primera queda alineada con el margen del carrusel
+    const baseOffset = cards[setCount].offsetLeft - cards[0].offsetLeft;
     let stepIndex = 0;
     track.scrollLeft = baseOffset;
     requestAnimationFrame(() => updateProgress());
@@ -484,16 +485,24 @@ const track = [...products, ...products, ...products];
 
   /* Tarjetas seleccionables */
   .product-card {
+    position: relative;
     cursor: pointer;
-    outline: 2px solid transparent;
-    outline-offset: -2px;
-    transition:
-      box-shadow 0.7s var(--ease-out),
-      outline-color 0.3s ease;
   }
 
-  .product-card.is-selected {
-    outline-color: var(--color-lime);
+  /* Contorno lima de la tarjeta seleccionada, encima de la foto para que se vea completo */
+  .product-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 3px solid transparent;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color 0.3s ease;
+  }
+
+  .product-card.is-selected::after {
+    border-color: var(--color-lime);
   }
 
   .product-card__tick {
