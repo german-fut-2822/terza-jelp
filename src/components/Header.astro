@@ -1,0 +1,67 @@
+---
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+
+const logoSrc = "/images/logo-terza-white@2x.png";
+
+const whatsappHref =
+  "https://wa.me/528180209446?text=" +
+  encodeURIComponent("Hola, quiero cotizar un proyecto con instalación incluida.");
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="logo" aria-label="TERZA Instala">
+      <img src={logoSrc} alt="TERZA operado por Jelp" width="170" height="45" />
+    </a>
+
+    <a href={whatsappHref} class="btn site-header__cta" target="_blank" rel="noopener">
+      <WhatsAppIcon size={16} />
+      Cotizar por WhatsApp
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-primary);
+  }
+
+  .site-header__cta {
+    background: #fff;
+    color: var(--color-primary);
+  }
+
+  .site-header__cta:hover {
+    background: var(--color-bg-warm);
+  }
+
+  .site-header__cta :global(svg) {
+    color: var(--color-whatsapp);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo img {
+    height: 32px;
+    width: auto;
+  }
+
+  @media (max-width: 480px) {
+    .btn span {
+      display: none;
+    }
+  }
+</style>

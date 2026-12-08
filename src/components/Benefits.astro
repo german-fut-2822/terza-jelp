@@ -1,0 +1,150 @@
+---
+const benefits = [
+  {
+    title: "Un solo proveedor",
+    copy: "Compra directa de fábrica (material + mano de obra) sin intermediarios.",
+  },
+  {
+    title: "Instaladores certificados",
+    copy: "Personal capacitado por Jelp para cada tipo de superficie.",
+  },
+  {
+    title: "Garantía y respaldo de fábrica",
+    copy: "Materiales de alto desempeño y colocación libre de errores.",
+  },
+  {
+    title: "Facilidades de pago",
+    copy: "Tarjetas de crédito/débito, transferencia SPEI, PayPal, MercadoPago o tiendas OXXO.",
+  },
+];
+
+const paymentMethods = ["Visa", "Mastercard", "Amex", "SPEI", "MercadoPago", "PayPal", "OXXO"];
+---
+
+<section class="section benefits" id="beneficios">
+  <div class="container benefits__inner">
+    <div class="benefits__media">
+      <img src="/images/beneficios_01.webp" alt="Instalador TERZA trabajando con precisión" width="640" height="800" loading="lazy" />
+    </div>
+
+    <div class="benefits__content">
+      <span class="eyebrow">Beneficios de instalar con TERZA</span>
+      <h2>¿Por qué elegir la instalación oficial TERZA?</h2>
+
+      <ul class="benefits__list">
+        {
+          benefits.map((benefit) => (
+            <li>
+              <h3>{benefit.title}</h3>
+              <p>{benefit.copy}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="payment-bar">
+      <span class="payment-bar__label">Paga de la forma que te resulte más cómoda</span>
+      <ul class="payment-bar__list">
+        {paymentMethods.map((method) => <li>{method}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .benefits {
+    background: var(--color-bg);
+  }
+
+  .benefits__inner {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 56px;
+    margin-bottom: 48px;
+  }
+
+  .benefits__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    aspect-ratio: 4 / 5;
+  }
+
+  .benefits__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .benefits__list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .benefits__list li {
+    padding: 20px 0;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .benefits__list li:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .payment-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .payment-bar__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .payment-bar__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .payment-bar__list li {
+    padding: 6px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 900px) {
+    .benefits__inner {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .benefits__media img {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .payment-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

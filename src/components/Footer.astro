@@ -1,0 +1,47 @@
+---
+const year = new Date().getFullYear();
+const logoSrc = "/images/logo-terza@2x.png";
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <img src={logoSrc} alt="TERZA operado por Jelp" width="150" height="40" class="site-footer__logo" />
+    <div class="site-footer__meta">
+      <span>TERZA operado por Jelp © {year}</span>
+      <a href="/aviso-de-privacidad">Aviso de Privacidad</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 28px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .site-footer__logo {
+    height: 26px;
+    width: auto;
+  }
+
+  .site-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .site-footer__inner a:hover {
+    color: var(--color-text);
+  }
+</style>

@@ -1,0 +1,279 @@
+---
+import { Image } from "astro:assets";
+import maderaDetail from "../assets/gallery/laminado_01.webp";
+
+const products = [
+  {
+    name: "Pisos Laminados",
+    copy: "Venta e instalación de pisos con diseño, resistencia y practicidad para el uso diario.",
+    src: "/images/terza-home-pisos-laminados.webp",
+  },
+  {
+    name: "Pisos Vinílicos",
+    copy: "Instalación limpia y rápida de superficies versátiles, duraderas y de fácil mantenimiento.",
+    src: "/images/terza-home-pisos-vinilicos.webp",
+  },
+  {
+    name: "Pisos de Madera",
+    copy: "Colocación especializada para darle calidez, elegancia y acabado natural a tus interiores.",
+    local: maderaDetail,
+  },
+  {
+    name: "Pisos Deck",
+    copy: "Instalación en exteriores de alta durabilidad para disfrutar terrazas, patios y albercas.",
+    src: "/images/terza-home-pisos-deck.webp",
+  },
+  {
+    name: "Persianas Enrollables y Madera",
+    copy: "Medición e instalación exacta para controlar la luz y complementar el estilo de cada ventana.",
+    src: "/images/terza-home-persianas.webp",
+  },
+  {
+    name: "Pasto Sintético",
+    copy: "Suministro e instalación para lograr áreas verdes con apariencia natural todo el año, sin mantenimiento.",
+    src: "/images/terza-home-pasto-sintetico.webp",
+  },
+  {
+    name: "Follaje Artificial",
+    copy: "Instalación en muros interiores y exteriores para ganar privacidad y un toque verde sin complicaciones.",
+    src: "/images/terza-home-green-walls.webp",
+  },
+  {
+    name: "Lambrín y Paneles",
+    copy: "Montaje profesional de recubrimientos que transforman cualquier pared con un acabado moderno y natural.",
+    src: "/images/terza-home-lambrin.webp",
+  },
+  {
+    name: "Accesorios y Molduras",
+    copy: "Todo para el acabado perfecto: zoclos, molduras, bajo pisos y complementos instalados a detalle.",
+    src: "/images/terza-home-paneles.webp",
+  },
+];
+
+const track = [...products, ...products, ...products];
+---
+
+<section class="section catalog" id="catalogo">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Instalación incluida</span>
+      <h2>Todo lo que vendemos e instalamos en un solo lugar</h2>
+      <p>Materiales directos del fabricante líder con instalación profesional garantizada.</p>
+    </div>
+  </div>
+
+  <div class="catalog__viewport" id="catalog-viewport">
+    <button type="button" class="catalog__nav catalog__nav--prev" id="catalog-prev" aria-label="Producto anterior">
+      ‹
+    </button>
+
+    <div class="catalog__track" id="catalog-track">
+      {
+        track.map((product) => (
+          <article class="product-card">
+            <div class="product-card__media">
+              {product.local ? (
+                <Image src={product.local} alt={product.name} width={420} height={315} loading="lazy" />
+              ) : (
+                <img src={product.src} alt={product.name} loading="lazy" width="420" height="315" />
+              )}
+            </div>
+            <div class="product-card__body">
+              <h3>{product.name}</h3>
+              <span class="badge-install">Instalación incluida</span>
+              <p>{product.copy}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <button type="button" class="catalog__nav catalog__nav--next" id="catalog-next" aria-label="Siguiente producto">
+      ›
+    </button>
+  </div>
+
+  <div class="container">
+    <div class="catalog__cta">
+      <a href="#cotizar" class="btn btn-primary">Cotizar instalación de uno o varios productos</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const viewport = document.getElementById("catalog-viewport") as HTMLDivElement | null;
+  const track = document.getElementById("catalog-track") as HTMLDivElement | null;
+  const prevBtn = document.getElementById("catalog-prev") as HTMLButtonElement | null;
+  const nextBtn = document.getElementById("catalog-next") as HTMLButtonElement | null;
+
+  if (viewport && track && prevBtn && nextBtn) {
+    const cards = Array.from(track.querySelectorAll(".product-card")) as HTMLElement[];
+    const setCount = cards.length / 3;
+
+    const getStep = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap || "20");
+      return cards[0].getBoundingClientRect().width + gap;
+    };
+
+    const baseOffset = track.scrollWidth / 3;
+    let stepIndex = 0;
+    track.scrollLeft = baseOffset;
+
+    // Absolute positioning from a running step counter, instead of relative
+    // scrollBy deltas: a scrollBy issued mid-animation compounds on top of
+    // whatever position the previous smooth scroll has reached so far, which
+    // made clicks overshoot or appear to do nothing. Recomputing the target
+    // from stepIndex every time keeps each click worth exactly one card.
+    const goTo = (index: number, smooth = true) => {
+      stepIndex = index;
+      track.scrollTo({ left: baseOffset + stepIndex * getStep(), behavior: smooth ? "smooth" : "auto" });
+    };
+
+    let settleTimeout: ReturnType<typeof setTimeout> | null = null;
+    const scheduleNormalize = () => {
+      if (settleTimeout) clearTimeout(settleTimeout);
+      settleTimeout = setTimeout(() => {
+        if (Math.abs(stepIndex) >= setCount) {
+          stepIndex += stepIndex > 0 ? -setCount : setCount;
+          track.scrollTo({ left: baseOffset + stepIndex * getStep(), behavior: "auto" });
+        }
+      }, 500);
+    };
+
+    const advance = (direction: 1 | -1) => {
+      goTo(stepIndex + direction);
+      scheduleNormalize();
+      restartAutoplay();
+    };
+
+    nextBtn.addEventListener("click", () => advance(1));
+    prevBtn.addEventListener("click", () => advance(-1));
+
+    let autoplay: ReturnType<typeof setInterval> | null = null;
+    const startAutoplay = () => {
+      autoplay = setInterval(() => {
+        goTo(stepIndex + 1);
+        scheduleNormalize();
+      }, 3200);
+    };
+    const stopAutoplay = () => {
+      if (autoplay) clearInterval(autoplay);
+      autoplay = null;
+    };
+    const restartAutoplay = () => {
+      stopAutoplay();
+      startAutoplay();
+    };
+
+    startAutoplay();
+    viewport.addEventListener("mouseenter", stopAutoplay);
+    viewport.addEventListener("mouseleave", startAutoplay);
+  }
+</script>
+
+<style>
+  .catalog {
+    background: var(--color-bg-warm);
+  }
+
+  .catalog__viewport {
+    position: relative;
+  }
+
+  .catalog__track {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 4px 24px 32px;
+    scrollbar-width: none;
+  }
+
+  .catalog__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .catalog__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(28, 30, 29, 0.12);
+    transition: background-color 0.15s ease;
+  }
+
+  .catalog__nav:hover {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+  }
+
+  .catalog__nav--prev {
+    left: 8px;
+  }
+
+  .catalog__nav--next {
+    right: 8px;
+  }
+
+  .product-card {
+    flex: 0 0 auto;
+    width: min(300px, 74vw);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+
+  .product-card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .product-card__media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .product-card:hover .product-card__media :global(img) {
+    transform: scale(1.04);
+  }
+
+  .product-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+  }
+
+  .catalog__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 720px) {
+    .catalog__nav {
+      display: none;
+    }
+  }
+</style>

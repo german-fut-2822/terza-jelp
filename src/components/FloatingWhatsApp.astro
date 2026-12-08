@@ -1,0 +1,34 @@
+---
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+
+const whatsappHref =
+  "https://wa.me/528180209446?text=" +
+  encodeURIComponent("Hola, quiero cotizar un proyecto con instalación incluida.");
+---
+
+<a href={whatsappHref} class="floating-whatsapp" target="_blank" rel="noopener" aria-label="Hablar por WhatsApp">
+  <WhatsAppIcon size={28} />
+</a>
+
+<style>
+  .floating-whatsapp {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 60;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+    transition: transform 0.15s ease;
+  }
+
+  .floating-whatsapp:hover {
+    transform: scale(1.06);
+  }
+</style>
