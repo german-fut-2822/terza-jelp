@@ -7,11 +7,16 @@ const logoSrc = "/images/logo-terza@2x.png";
   <div class="container site-footer__inner">
     <img src={logoSrc} alt="TERZA operado por Jelp" width="150" height="40" class="site-footer__logo" />
     <div class="site-footer__meta">
-      <span>TERZA operado por Jelp © {year}</span>
+      <span>TERZA operado por Jelp © <span id="footer-year">{year}</span></span>
       <a href="/aviso-de-privacidad">Aviso de Privacidad</a>
     </div>
   </div>
 </footer>
+
+<script>
+  const yearEl = document.getElementById("footer-year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+</script>
 
 <style>
   .site-footer {
@@ -24,13 +29,20 @@ const logoSrc = "/images/logo-terza@2x.png";
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-block: 28px;
-    font-size: 13px;
+    padding-block: 32px;
+    font-size: 14px;
     color: var(--color-text-secondary);
   }
 
+  /* Margen a la derecha para que el botón flotante de WhatsApp no tape los textos */
+  @media (min-width: 561px) {
+    .site-footer__inner {
+      padding-right: 104px;
+    }
+  }
+
   .site-footer__logo {
-    height: 26px;
+    height: 30px;
     width: auto;
   }
 
@@ -41,7 +53,14 @@ const logoSrc = "/images/logo-terza@2x.png";
     gap: 20px;
   }
 
+  .site-footer__inner a {
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
   .site-footer__inner a:hover {
-    color: var(--color-text);
+    color: var(--color-forest);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

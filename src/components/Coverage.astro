@@ -1,60 +1,50 @@
 ---
 const locations = ["Guadalajara", "Zapopan", "San Pedro Tlaquepaque", "Tonalá"];
 
-const glowPoints = [
-  { left: 84.8, top: 65.1, size: 24, main: true },
-  { left: 81.5, top: 62.3, size: 12, main: false },
-  { left: 88.1, top: 63.3, size: 12, main: false },
-  { left: 83.5, top: 69.6, size: 12, main: false },
+// Puntos del mapa de cobertura (centro de cada municipio)
+const mapPoints = [
+  { name: "Guadalajara", lat: 20.6767, lng: -103.3475, label: "right" },
+  { name: "Zapopan", lat: 20.7214, lng: -103.3913, label: "top" },
+  { name: "San Pedro Tlaquepaque", lat: 20.6409, lng: -103.2933, label: "bottom" },
+  { name: "Tonalá", lat: 20.6243, lng: -103.2343, label: "right", labelSm: "top" },
 ];
+
 ---
 
 <section class="section coverage" id="cobertura">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Zona de cobertura</span>
-      <h2>Dónde instalamos tu proyecto</h2>
-      <p>Atendemos los cuatro municipios del Área Metropolitana de Guadalajara con equipo propio de instalación.</p>
-    </div>
-
     <div class="coverage__layout">
-      <div class="coverage__map">
-        <img
-          src="/images/cobertura-mapa-crop.png"
-          alt="Mapa de Jalisco con la zona de cobertura de TERZA iluminada en el Área Metropolitana de Guadalajara"
-          width="750"
-          height="550"
-          loading="lazy"
-        />
+      <div class="section-head coverage__head reveal">
+        <span class="eyebrow">Zona de cobertura</span>
+        <h2>Dónde <strong>instalamos</strong> tu proyecto</h2>
+        <p>Atendemos los cuatro municipios del Área Metropolitana de Guadalajara con equipo propio de instalación.</p>
+      </div>
 
-        <span class="coverage__glow-field"></span>
-
-        {
-          glowPoints.map((point) => (
-            <span
-              class={`coverage__glow ${point.main ? "coverage__glow--main" : ""}`}
-              style={`left:${point.left}%; top:${point.top}%; width:${point.size}px; height:${point.size}px;`}
-            />
-          ))
-        }
-
+      <div class="coverage__map reveal">
+        <div
+          id="coverage-map"
+          class="coverage__canvas"
+          role="img"
+          aria-label="Mapa del Área Metropolitana de Guadalajara con Guadalajara, Zapopan, San Pedro Tlaquepaque y Tonalá señalados"
+          data-points={JSON.stringify(mapPoints)}
+        ></div>
         <span class="coverage__tag">Área Metropolitana de Guadalajara</span>
       </div>
 
-      <div class="coverage__list">
-        <span class="coverage__list-label">Ofrecemos servicio en</span>
+      <div class="coverage__list reveal" style="--reveal-delay: 120ms">
+        <span class="coverage__list-label">Ofrecemos servicio en:</span>
         <ul>
           {
             locations.map((location) => (
               <li>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <span class="coverage__pin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
                   <path
                     d="M12 22s7-7.1 7-12.5A7 7 0 0 0 5 9.5C5 14.9 12 22 12 22Z"
                     stroke="currentColor"
                     stroke-width="1.6"
                   />
                   <circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.6" />
-                </svg>
+                </svg></span>
                 {location}
               </li>
             ))
@@ -65,97 +55,229 @@ const glowPoints = [
   </div>
 </section>
 
+<script>
+  import "leaflet/dist/leaflet.css";
+
+  type Side = "top" | "bottom" | "left" | "right";
+  type Point = { name: string; lat: number; lng: number; label: Side; labelSm?: Side };
+
+  const el = document.getElementById("coverage-map");
+
+  // El mapa se carga cuando la sección se acerca a la pantalla
+  if (el) {
+    const init = async () => {
+      const L = await import("leaflet");
+      const points: Point[] = JSON.parse(el.dataset.points || "[]");
+
+      const map = L.map(el, {
+        scrollWheelZoom: false,
+        zoomSnap: 0.25,
+        zoomControl: true,
+        attributionControl: true,
+      });
+
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        maxZoom: 18,
+      }).addTo(map);
+
+      // Velo claro sobre el mapa (entre los mosaicos y los marcadores) para que resalten los pines
+      const veilPane = map.createPane("veil");
+      veilPane.style.zIndex = "350";
+      veilPane.style.pointerEvents = "none";
+      L.rectangle(
+        [
+          [-85, -180],
+          [85, 180],
+        ],
+        { pane: "veil", stroke: false, fillColor: "#f9f8f5", fillOpacity: 0.45, interactive: false },
+      ).addTo(map);
+
+      const icon = L.divIcon({
+        className: "coverage-marker",
+        html: '<span class="coverage-marker__pin"><span></span></span>',
+        iconSize: [34, 42],
+        iconAnchor: [17, 40],
+      });
+
+      // Desplazamiento de la etiqueta según el lado donde va, para no tapar el marcador
+      const offsets = { top: [0, -40], bottom: [0, 4], left: [-18, -20], right: [18, -20] } as const;
+
+      // En pantallas angostas algunas etiquetas van arriba para no salirse del mapa
+      const small = () => el.clientWidth < 480;
+
+      const markers = points.map((p) => {
+        const side = small() && p.labelSm ? p.labelSm : p.label;
+        return L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name })
+          .bindTooltip(p.name, {
+            permanent: true,
+            direction: side,
+            offset: L.point(offsets[side][0], offsets[side][1]),
+            className: "coverage-label",
+          })
+          .addTo(map);
+      });
+
+      const fit = () => {
+        map.invalidateSize();
+        const sm = small();
+        map.fitBounds(L.featureGroup(markers).getBounds(), {
+          paddingTopLeft: sm ? [64, 110] : [70, 80],
+          paddingBottomRight: sm ? [56, 40] : [70, 50],
+          maxZoom: 12,
+        });
+      };
+      fit();
+      // La tarjeta entra con una animación de escala: se vuelve a encuadrar cuando termina
+      setTimeout(fit, 1100);
+      window.addEventListener("resize", fit, { passive: true });
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          init();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    io.observe(el);
+  }
+</script>
+
 <style>
   .coverage {
-    background: var(--color-bg-warm);
+    background: var(--color-bg);
   }
 
+  /* Mapa a la izquierda; título y lista de municipios a la derecha */
   .coverage__layout {
     display: grid;
-    grid-template-columns: 520px 1fr;
-    gap: 64px;
-    align-items: center;
-    justify-content: start;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-areas:
+      "map head"
+      "map list";
+    grid-template-rows: auto 1fr;
+    column-gap: 64px;
+    row-gap: 40px;
+  }
+
+  .coverage__head {
+    grid-area: head;
+    margin-bottom: 0;
+  }
+
+  .coverage__head h2 {
+    font-size: clamp(32px, 3.4vw, 50px);
+  }
+
+  .coverage__map {
+    grid-area: map;
+  }
+
+  .coverage__list {
+    grid-area: list;
+  }
+
+  /* En escritorio el mapa ocupa todo el alto de la columna derecha */
+  @media (min-width: 921px) {
+    .coverage__map {
+      aspect-ratio: auto;
+      min-height: 520px;
+      height: 100%;
+    }
   }
 
   .coverage__map {
     position: relative;
     width: 100%;
     aspect-ratio: 750 / 550;
-    border-radius: var(--radius-md);
+    border-radius: 28px;
     overflow: hidden;
-    background: linear-gradient(160deg, #15291f 0%, #0b1712 100%);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    background: var(--color-mist);
+    box-shadow: var(--shadow-lg);
   }
 
-  .coverage__map img {
+  .coverage__map.reveal {
+    transform: translateY(24px) scale(0.98);
+  }
+
+  .coverage__map.reveal.is-visible {
+    transform: none;
+  }
+
+  .coverage__canvas {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(1) brightness(2.4) contrast(0.9);
-    opacity: 0.55;
+    z-index: 0;
+    font-family: var(--font-sans);
+    background: var(--color-mist);
   }
 
-  .coverage__glow-field {
-    position: absolute;
-    left: 84.8%;
-    top: 65.1%;
-    width: 30%;
-    height: 30%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(74, 222, 128, 0.35), transparent 72%);
-    filter: blur(6px);
+  .coverage__tag {
+    z-index: 500; /* encima de las capas del mapa */
   }
 
-  .coverage__glow {
-    position: absolute;
-    transform: translate(-50%, -50%);
+  /* Marcadores y etiquetas del mapa (los crea Leaflet, fuera del ámbito del componente) */
+  :global(.coverage-marker) {
+    background: none;
+    border: 0;
+  }
+
+  :global(.coverage-marker__pin) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50% 50% 50% 0;
+    background: var(--color-forest);
+    transform: rotate(-45deg);
+    box-shadow: 0 6px 16px rgba(3, 53, 43, 0.35);
+  }
+
+  :global(.coverage-marker__pin span) {
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: #6ee7a3;
-    box-shadow:
-      0 0 8px 2px rgba(110, 231, 163, 0.9),
-      0 0 20px 8px rgba(110, 231, 163, 0.45);
+    background: var(--color-lime);
   }
 
-  .coverage__glow--main {
-    background: #a7f3c9;
-    box-shadow:
-      0 0 10px 3px rgba(167, 243, 201, 1),
-      0 0 28px 12px rgba(110, 231, 163, 0.5),
-      0 0 50px 20px rgba(110, 231, 163, 0.25);
-    animation: coverage-pulse 2.2s ease-out infinite;
+  :global(.leaflet-tooltip.coverage-label) {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(3, 53, 43, 0.18);
+  }
+
+  :global(.leaflet-tooltip.coverage-label::before) {
+    display: none;
+  }
+
+  :global(.coverage__map .leaflet-control-attribution) {
+    font-size: 10px;
   }
 
   .coverage__tag {
     position: absolute;
-    left: 84.8%;
-    top: 65.1%;
-    transform: translate(-100%, calc(-100% - 22px));
-    width: 190px;
-    text-align: right;
+    right: 16px;
+    top: 16px;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-forest);
     color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-  }
-
-  @keyframes coverage-pulse {
-    0%,
-    100% {
-      transform: translate(-50%, -50%) scale(1);
-    }
-    50% {
-      transform: translate(-50%, -50%) scale(1.25);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .coverage__glow--main {
-      animation: none;
-    }
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
   }
 
   .coverage__list-label {
@@ -173,39 +295,76 @@ const glowPoints = [
     flex-direction: column;
   }
 
+  .coverage__list ul {
+    gap: 12px;
+  }
+
   .coverage__list li {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--color-border);
-    font-weight: 600;
-    font-size: 18px;
+    gap: 16px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: var(--color-mist);
+    font-weight: 500;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    color: var(--color-black);
+    transition:
+      transform 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
   }
 
-  .coverage__list li:first-child {
-    padding-top: 0;
+  .coverage__list li:hover {
+    transform: translateX(6px);
+    background: var(--color-light);
   }
 
-  .coverage__list li svg {
+  .coverage__pin {
     flex: 0 0 auto;
-    width: 20px;
-    height: 20px;
-    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-forest);
+    color: var(--color-lime);
   }
 
   @media (max-width: 920px) {
     .coverage__layout {
       grid-template-columns: 1fr;
+      grid-template-areas:
+        "head"
+        "map"
+        "list";
+      grid-template-rows: auto;
+      row-gap: 44px;
     }
 
     .coverage__map {
       max-width: 540px;
       margin-inline: auto;
     }
+  }
+
+  /* En móvil el mapa es más alto y la etiqueta baja para no tapar la tarjeta de Google */
+  @media (max-width: 560px) {
+    .coverage__map {
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+    }
+
+    /* En móvil se acerca con los dedos; los botones de zoom estorban a las etiquetas */
+    .coverage__map :global(.leaflet-control-zoom) {
+      display: none;
+    }
 
     .coverage__tag {
-      width: 150px;
+      right: 12px;
+      top: 12px;
+      padding: 8px 13px;
       font-size: 12px;
     }
   }

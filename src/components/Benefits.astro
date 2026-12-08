@@ -1,42 +1,59 @@
 ---
+import PaymentLogos from "./PaymentLogos.astro";
+
 const benefits = [
   {
     title: "Un solo proveedor",
+    icon: `<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
     copy: "Compra directa de fábrica (material + mano de obra) sin intermediarios.",
   },
   {
     title: "Instaladores certificados",
+    icon: `<circle cx="12" cy="9" r="5" stroke="currentColor" stroke-width="1.8"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
     copy: "Personal capacitado por Jelp para cada tipo de superficie.",
   },
   {
     title: "Garantía y respaldo de fábrica",
+    icon: `<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.2-4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
     copy: "Materiales de alto desempeño y colocación libre de errores.",
   },
   {
     title: "Facilidades de pago",
+    icon: `<rect x="3" y="5.5" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
     copy: "Tarjetas de crédito/débito, transferencia SPEI, PayPal, MercadoPago o tiendas OXXO.",
   },
 ];
-
-const paymentMethods = ["Visa", "Mastercard", "Amex", "SPEI", "MercadoPago", "PayPal", "OXXO"];
 ---
 
 <section class="section benefits" id="beneficios">
-  <div class="container benefits__inner">
-    <div class="benefits__media">
-      <img src="/images/beneficios_01.webp" alt="Instalador TERZA trabajando con precisión" width="640" height="800" loading="lazy" />
-    </div>
+  <!-- Foto de fondo a todo lo ancho; el velo crema deja leer el contenido a la derecha -->
+  <img
+    class="benefits__bg"
+    src="/images/beneficios-instalador.webp"
+    alt="Instalador TERZA trabajando con precisión"
+    width="1000"
+    height="666"
+    loading="lazy"
+  />
+  <div class="benefits__scrim" aria-hidden="true"></div>
 
-    <div class="benefits__content">
+  <div class="container benefits__inner">
+
+    <div class="benefits__content reveal" style="--reveal-delay: 120ms">
       <span class="eyebrow">Beneficios de instalar con TERZA</span>
-      <h2>¿Por qué elegir la instalación oficial TERZA?</h2>
+      <h2>¿Por qué elegir la <strong>instalación oficial TERZA</strong>?</h2>
 
       <ul class="benefits__list">
         {
           benefits.map((benefit) => (
             <li>
-              <h3>{benefit.title}</h3>
-              <p>{benefit.copy}</p>
+              <span class="benefits__icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={benefit.icon} />
+              </span>
+              <div>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.copy}</p>
+              </div>
             </li>
           ))
         }
@@ -45,57 +62,112 @@ const paymentMethods = ["Visa", "Mastercard", "Amex", "SPEI", "MercadoPago", "Pa
   </div>
 
   <div class="container">
-    <div class="payment-bar">
+    <div class="payment-bar reveal">
       <span class="payment-bar__label">Paga de la forma que te resulte más cómoda</span>
-      <ul class="payment-bar__list">
-        {paymentMethods.map((method) => <li>{method}</li>)}
-      </ul>
+      <PaymentLogos />
     </div>
   </div>
 </section>
 
 <style>
   .benefits {
-    background: var(--color-bg);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-cream);
+  }
+
+  /* La foto mantiene su proporción (sin acercarse de más) y se recorre a la izquierda:
+     así la persona y las duelas quedan en la zona libre del velo */
+  .benefits__bg {
+    position: absolute;
+    top: 0;
+    left: -16%;
+    z-index: -2;
+    height: 84%;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  /* Velo crema desde la derecha: la persona queda visible a la izquierda */
+  .benefits__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        270deg,
+        rgba(249, 248, 245, 0.97) 0%,
+        rgba(249, 248, 245, 0.94) 50%,
+        rgba(249, 248, 245, 0.5) 58%,
+        rgba(249, 248, 245, 0) 66%
+      ),
+      /* la foto se funde con el fondo crema hacia abajo */
+      linear-gradient(0deg, var(--color-cream) 0%, var(--color-cream) 16%, rgba(249, 248, 245, 0) 34%);
   }
 
   .benefits__inner {
     display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
-    gap: 56px;
-    margin-bottom: 48px;
-  }
-
-  .benefits__media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: var(--radius-md);
-    aspect-ratio: 4 / 5;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 72px;
+    align-items: center;
+    margin-bottom: 64px;
   }
 
   .benefits__content {
+    grid-column: 2;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
   .benefits__list {
-    margin-top: 12px;
-    display: flex;
-    flex-direction: column;
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
 
   .benefits__list li {
-    padding: 20px 0;
-    border-top: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 14px;
+    padding: 26px;
+    border-radius: 18px;
+    background: var(--color-bg);
+    box-shadow: 0 10px 30px -18px rgba(3, 53, 43, 0.25);
+    transition:
+      transform 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out),
+      background-color 0.3s ease;
   }
 
-  .benefits__list li:last-child {
-    border-bottom: 1px solid var(--color-border);
+  .benefits__list li:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.18);
+  }
+
+  .benefits__list li div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .benefits__list p {
+    font-size: 15px;
+  }
+
+  .benefits__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--color-forest);
+    color: var(--color-lime);
   }
 
   .payment-bar {
@@ -103,45 +175,75 @@ const paymentMethods = ["Visa", "Mastercard", "Amex", "SPEI", "MercadoPago", "Pa
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 20px 24px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    gap: 18px 24px;
   }
 
   .payment-bar__label {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--color-text-secondary);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-forest);
   }
 
-  .payment-bar__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .payment-bar__list li {
-    padding: 6px 14px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  @media (max-width: 900px) {
-    .benefits__inner {
-      grid-template-columns: 1fr;
-      gap: 32px;
+  /* Tableta: la foto se ve arriba y el velo sube desde abajo */
+  @media (max-width: 1100px) {
+    .benefits {
+      padding-top: 0;
     }
 
-    .benefits__media img {
-      aspect-ratio: 16 / 10;
+    .benefits__bg {
+      left: 0;
+      width: 100%;
+      height: 440px;
+      aspect-ratio: auto;
+      object-position: 30% 35%;
+    }
+
+    .benefits__scrim {
+      background: linear-gradient(
+        0deg,
+        var(--color-cream) 0%,
+        var(--color-cream) calc(100% - 440px),
+        rgba(249, 248, 245, 0.6) calc(100% - 300px),
+        rgba(249, 248, 245, 0) calc(100% - 140px)
+      );
+    }
+
+    .benefits__inner {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-top: 340px;
+    }
+
+    .benefits__content {
+      grid-column: 1;
     }
   }
 
   @media (max-width: 560px) {
+    .benefits__bg {
+      height: 320px;
+    }
+
+    .benefits__scrim {
+      background: linear-gradient(
+        0deg,
+        var(--color-cream) 0%,
+        var(--color-cream) calc(100% - 320px),
+        rgba(249, 248, 245, 0.6) calc(100% - 210px),
+        rgba(249, 248, 245, 0) calc(100% - 100px)
+      );
+    }
+
+    .benefits__inner {
+      padding-top: 250px;
+    }
+
+    .benefits__list {
+      grid-template-columns: 1fr;
+    }
+
     .payment-bar {
       flex-direction: column;
       align-items: flex-start;

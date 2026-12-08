@@ -1,67 +1,212 @@
 ---
 import WhatsAppIcon from "./WhatsAppIcon.astro";
 
-const logoSrc = "/images/logo-terza-white@2x.png";
+// Encabezado claro con el logo a color, como en la propuesta de rediseño 2026
+const logoSrc = "/images/logo-terza@2x.png";
 
 const whatsappHref =
   "https://wa.me/528180209446?text=" +
   encodeURIComponent("Hola, quiero cotizar un proyecto con instalación incluida.");
 ---
 
-<header class="site-header">
+<header class="site-header" id="site-header">
+  <img class="site-header__corner" src="/images/icono_medio_cuadro.svg" alt="" aria-hidden="true" width="117" height="116" />
   <div class="container site-header__inner">
     <a href="/" class="logo" aria-label="TERZA Instala">
       <img src={logoSrc} alt="TERZA operado por Jelp" width="170" height="45" />
     </a>
 
-    <a href={whatsappHref} class="btn site-header__cta" target="_blank" rel="noopener">
-      <WhatsAppIcon size={16} />
+    <a href={whatsappHref} class="btn btn-primary site-header__cta" target="_blank" rel="noopener">
+      <WhatsAppIcon size={18} />
       Cotizar por WhatsApp
     </a>
   </div>
 </header>
 
+<script>
+  const header = document.getElementById("site-header");
+  if (header) {
+    const update = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+</script>
+
 <style>
+  /* Fijo y transparente sobre el hero; el fondo aparece al hacer scroll */
   .site-header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 50;
-    background: var(--color-primary);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out),
+      backdrop-filter 0.4s var(--ease-out);
   }
 
-  .site-header__cta {
-    background: #fff;
-    color: var(--color-primary);
+  .site-header.is-scrolled {
+    background: rgba(255, 255, 255, 0.8);
+    border-bottom-color: rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 1px 30px rgba(0, 0, 0, 0.05);
   }
 
-  .site-header__cta:hover {
-    background: var(--color-bg-warm);
-  }
-
-  .site-header__cta :global(svg) {
-    color: var(--color-whatsapp);
+  /* Esquina lima de la marca detrás del logo */
+  .site-header__corner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: auto;
+    pointer-events: none;
   }
 
   .site-header__inner {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: 16px;
+    gap: 16px;
+    height: var(--header-height-top);
+    /* Sobre el hero el logo se alinea con el texto del hero */
+    max-width: 1440px;
+    padding-left: calc(40px + clamp(0px, 3vw, 40px));
+    padding-right: 40px;
+    padding-top: 40px; /* aire arriba del logo */
+    transition:
+      height 0.5s var(--ease-out),
+      padding 0.5s var(--ease-out),
+      max-width 0.5s var(--ease-out);
+  }
+
+  .site-header.is-scrolled .site-header__inner {
+    height: var(--header-height);
+    max-width: var(--container-width);
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-top: 0;
+  }
+
+  /* Con fondo blanco, separa el logo de la esquina lima en pantallas anchas */
+  @media (min-width: 1361px) {
+    .site-header.is-scrolled .site-header__inner {
+      padding-left: max(24px, calc(140px - (100vw - var(--container-width)) / 2));
+    }
   }
 
   .logo {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
   }
 
+  /* Logo grande sobre el hero; vuelve a 56 px cuando el encabezado se pone blanco */
+  /* El PNG trae un margen transparente a la izquierda (~16% de su alto); se compensa para alinear */
   .logo img {
-    height: 32px;
+    height: 96px;
     width: auto;
+    margin-left: -15px;
+    transition:
+      height 0.5s var(--ease-out),
+      margin 0.5s var(--ease-out);
+  }
+
+  .site-header.is-scrolled .logo img {
+    height: 56px;
+    margin-left: -9px;
+  }
+
+  .site-header__cta {
+    padding: 13px 22px;
+    font-size: 14px;
+  }
+
+  /* Sobre el hero solo se ve el logo; la esquina lima y el botón aparecen con el fondo blanco */
+  .site-header__corner,
+  .site-header__cta {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s var(--ease-out),
+      visibility 0.4s var(--ease-out),
+      background-color 0.5s var(--ease-out),
+      color 0.5s var(--ease-out),
+      gap 0.5s var(--ease-out);
+  }
+
+  .site-header.is-scrolled .site-header__corner,
+  .site-header.is-scrolled .site-header__cta {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media (max-width: 1360px) {
+    .site-header__corner {
+      height: 70%;
+      top: 15%;
+      width: 18px;
+      object-fit: cover;
+      object-position: right;
+    }
+
+    .site-header.is-scrolled .site-header__inner {
+      padding-left: 36px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .site-header__inner {
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-top: 28px;
+    }
+  }
+
+  /* Tabletas y móviles grandes: el encabezado es más bajo, el logo se ajusta */
+  @media (max-width: 960px) {
+    .logo img {
+      height: 72px;
+      margin-left: -11px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .logo img {
+      height: 52px;
+      margin-left: -8px;
+    }
+
+    .site-header.is-scrolled .logo img {
+      height: 38px;
+      margin-left: -6px;
+    }
   }
 
   @media (max-width: 480px) {
-    .btn span {
-      display: none;
+    .logo img {
+      height: 44px;
+      margin-left: -7px;
+    }
+
+    .site-header.is-scrolled .logo img {
+      height: 32px;
+      margin-left: -5px;
+    }
+
+    .site-header.is-scrolled .site-header__inner {
+      padding-left: 30px;
+    }
+
+    .site-header__cta {
+      padding: 11px 14px;
+      font-size: 12.5px;
+      gap: 7px;
     }
   }
 </style>
