@@ -24,11 +24,15 @@ const whatsappHref =
     border-radius: 50%;
     background: var(--color-whatsapp);
     color: #fff;
-    box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+    border: 4px solid #fff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
     transition: transform 0.15s ease;
   }
 
   .floating-whatsapp:hover {
     transform: scale(1.06);
   }
+
+  .floating-whatsapp::before { content: "Cotizar"; position: absolute; right: 64px; padding: 8px 12px; background: var(--color-dark); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: 0; transform: translateX(8px); transition: opacity .2s ease, transform .2s ease; }
+  .floating-whatsapp:hover::before { opacity: 1; transform: none; }
 </style>

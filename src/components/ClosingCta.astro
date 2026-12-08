@@ -1,54 +1,7 @@
 ---
-import WhatsAppIcon from "./WhatsAppIcon.astro";
-
-const whatsappHref =
-  "https://wa.me/528180209446?text=" +
-  encodeURIComponent(
-    "Hola, quiero cotizar un proyecto con instalación incluida en el Área Metropolitana de Guadalajara."
-  );
+import WhatsAppIcon from"./WhatsAppIcon.astro";const whatsappHref="https://wa.me/528180209446?text="+encodeURIComponent("Hola, quiero cotizar un proyecto con instalación incluida en el Área Metropolitana de Guadalajara.");
 ---
-
-<section class="section closing" id="cotizar">
-  <div class="container closing__inner">
-    <span class="eyebrow eyebrow--on-warm">Cotiza por WhatsApp</span>
-    <h2>Cotiza tus materiales con instalación hoy mismo</h2>
-    <p>
-      Escríbenos por WhatsApp y un especialista de TERZA en el Área Metropolitana de Guadalajara te contactará a la
-      brevedad.
-    </p>
-
-    <a href={whatsappHref} class="btn btn-primary closing__cta" target="_blank" rel="noopener">
-      <WhatsAppIcon size={18} />
-      Enviar Solicitud de Cotización
-    </a>
-  </div>
-</section>
-
+<section class="section closing" id="cotizar"><div class="container closing__inner" data-reveal><span class="eyebrow">Tu espacio puede empezar hoy</span><h2>¿Listo para transformar tu espacio?</h2><p>Cuéntanos tu idea por WhatsApp. Un especialista TERZA te ayudará a elegir la solución ideal y preparar tu cotización.</p><a href={whatsappHref} class="btn closing__cta" target="_blank" rel="noopener"><WhatsAppIcon size={18}/>Comenzar mi cotización</a><div class="closing__proof"><span>Garantía de instalación</span><span>Equipo certificado</span><span>Asesoría a domicilio</span></div></div></section>
 <style>
-  .closing {
-    background: var(--color-bg-warm);
-  }
-
-  .closing__inner {
-    max-width: 640px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .eyebrow--on-warm {
-    justify-content: center;
-  }
-
-  .closing__inner p {
-    font-size: 16px;
-  }
-
-  .closing__cta {
-    margin-top: 12px;
-    padding: 16px 32px;
-    font-size: 15px;
-  }
+.closing{position:relative;background:var(--color-primary);overflow:hidden}.closing::before,.closing::after{content:"";position:absolute;border-radius:50%;pointer-events:none}.closing::before{width:420px;height:420px;left:-180px;top:-260px;border:1px solid rgba(17,17,17,.12)}.closing::after{width:300px;height:300px;right:-120px;bottom:-210px;background:rgba(0,79,73,.1)}.closing__inner{position:relative;z-index:1;max-width:760px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}.closing__inner p{max-width:610px;font-size:16px;color:rgba(17,17,17,.66)}.closing__cta{margin-top:8px;padding:15px 30px;background:var(--color-dark);color:#fff}.closing__cta:hover{background:var(--color-teal)}.closing__proof{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;width:100%;margin-top:18px;padding-top:18px;border-top:1px solid rgba(17,17,17,.16);color:rgba(17,17,17,.68);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}.closing__proof span::before{content:"✓";margin-right:6px;color:var(--color-teal)}
 </style>

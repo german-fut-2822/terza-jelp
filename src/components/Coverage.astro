@@ -2,18 +2,18 @@
 const locations = ["Guadalajara", "Zapopan", "San Pedro Tlaquepaque", "Tonalá"];
 
 const glowPoints = [
-  { left: 84.8, top: 65.1, size: 24, main: true },
-  { left: 81.5, top: 62.3, size: 12, main: false },
-  { left: 88.1, top: 63.3, size: 12, main: false },
-  { left: 83.5, top: 69.6, size: 12, main: false },
+  { left: 84.8, top: 65.1, size: 16, main: true },
+  { left: 81.5, top: 62.3, size: 9, main: false },
+  { left: 88.1, top: 63.3, size: 9, main: false },
+  { left: 83.5, top: 69.6, size: 9, main: false },
 ];
 ---
 
 <section class="section coverage" id="cobertura">
-  <div class="container">
+  <div class="container" data-reveal>
     <div class="section-head">
-      <span class="eyebrow">Zona de cobertura</span>
-      <h2>Dónde instalamos tu proyecto</h2>
+      <span class="eyebrow">Estamos cerca de ti</span>
+      <h2>Instalamos en toda el área metropolitana.</h2>
       <p>Atendemos los cuatro municipios del Área Metropolitana de Guadalajara con equipo propio de instalación.</p>
     </div>
 
@@ -67,12 +67,17 @@ const glowPoints = [
 
 <style>
   .coverage {
-    background: var(--color-bg-warm);
+    background: var(--color-teal);
+    color: #fff;
   }
+
+  .coverage h2 { color: #fff; }
+  .coverage :global(.eyebrow) { color: var(--color-primary); }
+  .coverage .section-head p { color: rgba(255,255,255,.62); }
 
   .coverage__layout {
     display: grid;
-    grid-template-columns: 520px 1fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
     gap: 64px;
     align-items: center;
     justify-content: start;
@@ -82,9 +87,9 @@ const glowPoints = [
     position: relative;
     width: 100%;
     aspect-ratio: 750 / 550;
-    border-radius: var(--radius-md);
+    border-radius: 0;
     overflow: hidden;
-    background: linear-gradient(160deg, #15291f 0%, #0b1712 100%);
+    background: linear-gradient(160deg, #173e38 0%, #08221f 100%);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
 
@@ -94,8 +99,9 @@ const glowPoints = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(1) brightness(2.4) contrast(0.9);
-    opacity: 0.55;
+    object-fit: contain;
+    image-rendering: auto;
+    opacity: 0.92;
   }
 
   .coverage__glow-field {
@@ -106,25 +112,22 @@ const glowPoints = [
     height: 30%;
     transform: translate(-50%, -50%);
     background: radial-gradient(circle, rgba(74, 222, 128, 0.35), transparent 72%);
-    filter: blur(6px);
+    filter: blur(8px);
+    opacity: .55;
   }
 
   .coverage__glow {
     position: absolute;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: #6ee7a3;
-    box-shadow:
-      0 0 8px 2px rgba(110, 231, 163, 0.9),
-      0 0 20px 8px rgba(110, 231, 163, 0.45);
+    background: var(--color-primary);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 4px rgba(203,221,0,.18), 0 0 16px rgba(203,221,0,.9);
   }
 
   .coverage__glow--main {
-    background: #a7f3c9;
-    box-shadow:
-      0 0 10px 3px rgba(167, 243, 201, 1),
-      0 0 28px 12px rgba(110, 231, 163, 0.5),
-      0 0 50px 20px rgba(110, 231, 163, 0.25);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 6px rgba(203,221,0,.18), 0 0 22px rgba(203,221,0,1);
     animation: coverage-pulse 2.2s ease-out infinite;
   }
 
@@ -135,11 +138,13 @@ const glowPoints = [
     transform: translate(-100%, calc(-100% - 22px));
     width: 190px;
     text-align: right;
+    padding: 7px 9px;
+    background: rgba(4,27,24,.78);
     color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     letter-spacing: 0.02em;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 
   @keyframes coverage-pulse {
@@ -164,7 +169,7 @@ const glowPoints = [
     font-size: 13px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-text-secondary);
+    color: rgba(255,255,255,.55);
     margin-bottom: 18px;
   }
 
@@ -174,14 +179,33 @@ const glowPoints = [
   }
 
   .coverage__list li {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 18px 0;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid rgba(255,255,255,.16);
     font-weight: 600;
-    font-size: 18px;
+    font-size: 17px;
+    color: #fff;
   }
+
+  .coverage__list li::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 5px rgba(203,221,0,.12), 0 0 18px rgba(203,221,0,.8);
+    animation: city-glow 2.2s ease-in-out infinite;
+  }
+
+  .coverage__list li:nth-child(2)::after { animation-delay: .35s; }
+  .coverage__list li:nth-child(3)::after { animation-delay: .7s; }
+  .coverage__list li:nth-child(4)::after { animation-delay: 1.05s; }
+
+  @keyframes city-glow { 50% { transform: scale(1.35); box-shadow: 0 0 0 8px rgba(203,221,0,.08), 0 0 24px rgba(203,221,0,.95); } }
 
   .coverage__list li:first-child {
     padding-top: 0;
@@ -208,5 +232,9 @@ const glowPoints = [
       width: 150px;
       font-size: 12px;
     }
+  }
+
+  @media (min-width: 921px) and (max-height: 800px) {
+    .coverage__map { max-height: 430px; }
   }
 </style>
