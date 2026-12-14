@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
+import maderaDetail from "../assets/gallery/laminado_01.webp";
 
 const products = [
   {
@@ -11,6 +13,11 @@ const products = [
     name: "Pisos Vinílicos",
     copy: "Instalación limpia y rápida de superficies versátiles, duraderas y de fácil mantenimiento.",
     src: "/images/terza-home-pisos-vinilicos.webp",
+  },
+  {
+    name: "Pisos de Madera",
+    copy: "Colocación especializada para darle calidez, elegancia y acabado natural a tus interiores.",
+    local: maderaDetail,
   },
   {
     name: "Pisos Deck",
@@ -36,6 +43,11 @@ const products = [
     name: "Lambrín y Paneles",
     copy: "Montaje profesional de recubrimientos que transforman cualquier pared con un acabado moderno y natural.",
     src: "/images/terza-home-lambrin.webp",
+  },
+  {
+    name: "Accesorios y Molduras",
+    copy: "Todo para el acabado perfecto: zoclos, molduras, bajo pisos y complementos instalados a detalle.",
+    src: "/images/terza-home-paneles.webp",
   },
 ];
 
@@ -67,7 +79,11 @@ const track = [...products, ...products, ...products];
         track.map((product) => (
           <article class="product-card" data-product={product.name}>
             <div class="product-card__media">
-              <img src={product.src} alt={product.name} loading="lazy" width="420" height="315" />
+              {product.local ? (
+                <Image src={product.local} alt={product.name} width={420} height={315} loading="lazy" />
+              ) : (
+                <img src={product.src} alt={product.name} loading="lazy" width="420" height="315" />
+              )}
               <span class="badge-install">Instalación incluida</span>
               <span class="product-card__tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </div>
