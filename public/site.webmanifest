@@ -1,0 +1,25 @@
+{
+  "name": "TERZA Instala",
+  "short_name": "TERZA",
+  "description": "Venta e instalación profesional de pisos, persianas, pasto sintético y recubrimientos en Guadalajara.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#03352b",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}
