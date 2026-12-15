@@ -7,6 +7,19 @@ const logoSrc = "/images/logo-terza@2x.png";
 const whatsappHref =
   "https://wa.me/528180209446?text=" +
   encodeURIComponent("Hola, quiero cotizar un proyecto con instalación incluida.");
+
+// Secciones del menú para móviles
+const menuLinks = [
+  { href: "#catalogo", label: "Productos" },
+  { href: "#como-funciona", label: "¿Cómo funciona?" },
+  { href: "#cobertura", label: "Cobertura" },
+  { href: "#beneficios", label: "Beneficios" },
+  { href: "#galeria", label: "Galería" },
+  { href: "#testimonios", label: "Testimonios" },
+  { href: "#promociones", label: "Promociones" },
+  { href: "#preguntas-frecuentes", label: "Preguntas frecuentes" },
+  { href: "#cotizar", label: "Cotizar" },
+];
 ---
 
 <header class="site-header" id="site-header">
@@ -18,10 +31,41 @@ const whatsappHref =
 
     <a href={whatsappHref} class="btn btn-primary site-header__cta" target="_blank" rel="noopener">
       <WhatsAppIcon size={18} />
-      Cotizar por WhatsApp
+      <span>Cotizar<span class="site-header__cta-extra"> por WhatsApp</span></span>
     </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="menu-toggle__bars" aria-hidden="true"></span>
+    </button>
   </div>
 </header>
+
+<!-- Fuera del header: su backdrop-filter recortaría un panel fijo dentro de él -->
+<nav class="mobile-menu" id="mobile-menu" aria-label="Secciones" hidden>
+  <ol class="mobile-menu__list">
+    {
+      menuLinks.map((link, index) => (
+        <li style={`--i: ${index}`}>
+          <a href={link.href}>
+            <span class="mobile-menu__number">{String(index + 1).padStart(2, "0")}</span>
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <a href={whatsappHref} class="btn btn-primary btn-lg mobile-menu__cta" target="_blank" rel="noopener">
+    <WhatsAppIcon size={20} />
+    Cotizar por WhatsApp
+  </a>
+</nav>
 
 <script>
   const header = document.getElementById("site-header");
@@ -29,6 +73,50 @@ const whatsappHref =
     const update = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
     update();
     window.addEventListener("scroll", update, { passive: true });
+  }
+
+  // Menú para móviles
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      document.documentElement.classList.toggle("menu-open", open);
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.add("is-open"));
+      } else {
+        menu.classList.remove("is-open");
+        window.setTimeout(() => {
+          if (!menu.classList.contains("is-open")) menu.hidden = true;
+        }, 400);
+      }
+    };
+
+    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    // Primero se cierra el menú (libera el scroll de la página) y luego se baja a la sección
+    menu.querySelectorAll<HTMLAnchorElement>("a").forEach((link) =>
+      link.addEventListener("click", (event) => {
+        const hash = link.getAttribute("href") ?? "";
+        const target = hash.startsWith("#") ? document.querySelector(hash) : null;
+        setOpen(false);
+        if (target) {
+          event.preventDefault();
+          history.pushState(null, "", hash);
+          requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth" }));
+        }
+      }),
+    );
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia("(min-width: 961px)").addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
+    });
   }
 </script>
 
@@ -123,6 +211,7 @@ const whatsappHref =
   }
 
   .site-header__cta {
+    margin-left: auto;
     padding: 13px 22px;
     font-size: 14px;
   }
@@ -188,7 +277,187 @@ const whatsappHref =
     }
   }
 
+  /* ---------- Menú para móviles ---------- */
+  .menu-toggle {
+    display: none;
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-forest);
+    cursor: pointer;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .menu-toggle:hover {
+    background: var(--color-hover);
+  }
+
+  .menu-toggle__bars,
+  .menu-toggle__bars::before,
+  .menu-toggle__bars::after {
+    position: absolute;
+    left: 50%;
+    width: 20px;
+    height: 2px;
+    margin-left: -10px;
+    border-radius: 2px;
+    background: #fff;
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.3s var(--ease-out);
+  }
+
+  .menu-toggle__bars {
+    top: 50%;
+    margin-top: -1px;
+  }
+
+  .menu-toggle__bars::before,
+  .menu-toggle__bars::after {
+    content: "";
+    left: 0;
+    margin-left: 0;
+  }
+
+  .menu-toggle__bars::before {
+    transform: translateY(-6px);
+  }
+
+  .menu-toggle__bars::after {
+    transform: translateY(6px);
+  }
+
+  /* Abierto: las tres líneas se vuelven una X lima */
+  .menu-toggle[aria-expanded="true"] {
+    background: var(--color-lime);
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-toggle__bars {
+    background: transparent;
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-toggle__bars::before {
+    transform: rotate(45deg);
+    background: var(--color-forest);
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-toggle__bars::after {
+    transform: rotate(-45deg);
+    background: var(--color-forest);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45; /* debajo del encabezado, que queda visible con el botón para cerrar */
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--header-height-top) + 8px) 24px 32px;
+    overflow-y: auto;
+    background: var(--color-forest);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+
+  .mobile-menu.is-open {
+    opacity: 1;
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-menu__list li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s var(--ease-out),
+      transform 0.5s var(--ease-out);
+    transition-delay: calc(var(--i) * 40ms + 80ms);
+  }
+
+  .mobile-menu.is-open .mobile-menu__list li {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile-menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .mobile-menu__list a:hover,
+  .mobile-menu__list a:focus-visible {
+    color: var(--color-lime);
+  }
+
+  .mobile-menu__number {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-lime);
+  }
+
+  .mobile-menu__cta {
+    margin-top: 32px;
+    align-self: stretch;
+  }
+
+  @media (max-width: 960px) {
+    .menu-toggle {
+      display: block;
+    }
+
+    /* Con el menú abierto el encabezado se pone blanco aunque esté sobre el hero */
+    :global(html.menu-open) {
+      overflow: hidden;
+    }
+
+    :global(html.menu-open) .site-header {
+      background: #fff;
+    }
+
+    /* El menú ya trae su botón de WhatsApp: se oculta el flotante para no taparlo */
+    :global(html.menu-open .floating-whatsapp) {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
   @media (max-width: 480px) {
+    .site-header__inner {
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      width: 42px;
+      height: 42px;
+    }
+
+    /* En pantallas angostas el botón dice solo "Cotizar" para dejar lugar al menú */
+    .site-header__cta-extra {
+      display: none;
+    }
+
     .logo img {
       height: 44px;
       margin-left: -7px;

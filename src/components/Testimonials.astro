@@ -135,7 +135,7 @@ const initials = (name: string) =>
     </div>
 
     <!-- Derecha: 3 promociones -->
-    <div class="promos">
+    <div class="promos" id="promociones">
       {
         promos.map((promo, index) => (
           <a
@@ -388,6 +388,7 @@ const initials = (name: string) =>
   .promos {
     display: flex;
     flex-direction: column;
+    scroll-margin-top: 32px; /* aire bajo el encabezado al llegar desde el menú */
   }
 
   .promo {
