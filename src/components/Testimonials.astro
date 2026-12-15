@@ -1,0 +1,529 @@
+---
+// Testimonios y promociones de ejemplo (contenido provisional: reemplazar por información real)
+const testimonials = [
+  {
+    quote:
+      "Instalaron piso laminado en toda la planta alta en un solo día. Llegaron puntuales, protegieron los muebles y dejaron todo limpio.",
+    name: "Mariana López",
+    place: "Zapopan",
+    product: "Pisos Laminados",
+  },
+  {
+    quote:
+      "Nos asesoraron para elegir el pasto sintético del jardín y el resultado quedó increíble. Los niños ya pueden jugar sin lodo.",
+    name: "Ricardo Hernández",
+    place: "Guadalajara",
+    product: "Pasto Sintético",
+  },
+  {
+    quote:
+      "Pedí persianas para toda la casa y el especialista tomó medidas exactas. Quedaron perfectas y el precio incluía la instalación.",
+    name: "Daniela Ruiz",
+    place: "San Pedro Tlaquepaque",
+    product: "Persianas",
+  },
+  {
+    quote:
+      "El deck de la terraza cambió por completo el espacio. Me explicaron el mantenimiento y respondieron todas mis dudas por WhatsApp.",
+    name: "Jorge Castillo",
+    place: "Zapopan",
+    product: "Pisos Deck",
+  },
+  {
+    quote:
+      "Cotizar por WhatsApp fue rapidísimo. En dos días ya tenía el piso vinílico instalado en la cocina y el baño.",
+    name: "Luis Navarro",
+    place: "Tonalá",
+    product: "Pisos Vinílicos",
+  },
+];
+
+const promos = [
+  {
+    badge: "15% OFF",
+    title: "Pisos Laminados",
+    copy: "Descuento en material e instalación en proyectos desde 30 m².",
+    src: "/images/terza-home-pisos-laminados.webp",
+  },
+  {
+    badge: "MSI",
+    title: "Pasto Sintético",
+    copy: "Hasta 6 meses sin intereses con tarjetas participantes.",
+    src: "/images/terza-home-pasto-sintetico.webp",
+  },
+  {
+    badge: "2x1",
+    title: "Persianas Enrollables",
+    copy: "Lleva la segunda persiana del mismo modelo sin costo.",
+    src: "/images/terza-home-persianas.webp",
+  },
+];
+
+const waBase = "https://wa.me/528180209446?text=";
+const promoHref = (title: string) =>
+  waBase + encodeURIComponent(`Hola, me interesa la promoción de ${title} con instalación incluida.`);
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
+---
+
+<section class="section testimonials" id="testimonios">
+  <div class="container testimonials__grid">
+    <!-- Izquierda: slider de testimonios -->
+    <div class="testimonials__slider reveal" data-slider>
+      <span class="eyebrow">Testimonios</span>
+      <h2>
+        Lo que dicen <strong>nuestros clientes</strong>
+        <span class="testimonials__dummy">(Información dummy)</span>
+      </h2>
+
+      <div class="testimonials__slides" aria-live="polite">
+        {
+          testimonials.map((item, index) => (
+            <figure class:list={["testimonial", { "is-active": index === 0 }]} aria-hidden={index !== 0}>
+              <div class="testimonial__stars" aria-label="Calificación: 5 de 5 estrellas">
+                {Array.from({ length: 5 }).map(() => (
+                  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z"
+                    />
+                  </svg>
+                ))}
+              </div>
+              <blockquote>
+                <p>“{item.quote}”</p>
+              </blockquote>
+              <figcaption class="testimonial__author">
+                <span class="testimonial__avatar" aria-hidden="true">{initials(item.name)}</span>
+                <span>
+                  <span class="testimonial__name">{item.name}</span>
+                  <span class="testimonial__meta">
+                    {item.place} · {item.product}
+                  </span>
+                </span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <div class="testimonials__dots" role="tablist" aria-label="Elegir testimonio">
+        {
+          testimonials.map((item, index) => (
+            <button
+              type="button"
+              class:list={["testimonials__dot", { "is-active": index === 0 }]}
+              aria-label={`Testimonio de ${item.name}`}
+              aria-selected={index === 0 ? "true" : "false"}
+              role="tab"
+              data-index={index}
+            />
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Derecha: 3 promociones -->
+    <div class="promos">
+      {
+        promos.map((promo, index) => (
+          <a
+            class="promo reveal"
+            style={`--reveal-delay: ${index * 100}ms`}
+            href={promoHref(promo.title)}
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="promo__media">
+              <img src={promo.src} alt={`Promoción de ${promo.title}`} width="320" height="240" loading="lazy" />
+              <span class="promo__badge">{promo.badge}</span>
+            </span>
+            <span class="promo__body">
+              <span class="promo__eyebrow">Promoción</span>
+              <span class="promo__title">{promo.title}</span>
+              <span class="promo__copy">{promo.copy}</span>
+              <span class="promo__link">
+                Aprovechar promoción
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path
+                    d="M4 10h11m-4-4 4 4-4 4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-slider]").forEach((slider) => {
+    const slides = [...slider.querySelectorAll<HTMLElement>(".testimonial")];
+    const dots = [...slider.querySelectorAll<HTMLButtonElement>(".testimonials__dot")];
+    let current = 0;
+    let timer: number | undefined;
+
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("is-active", i === current);
+        slide.setAttribute("aria-hidden", i === current ? "false" : "true");
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === current);
+        dot.setAttribute("aria-selected", i === current ? "true" : "false");
+      });
+    };
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = () => {
+      if (reduceMotion) return;
+      stop();
+      timer = window.setInterval(() => show(current + 1), 6000);
+    };
+    const stop = () => window.clearInterval(timer);
+
+    dots.forEach((dot) =>
+      dot.addEventListener("click", () => {
+        show(Number(dot.dataset.index));
+        start();
+      }),
+    );
+
+    // Deslizar con el dedo en móvil
+    let touchX = 0;
+    slider.addEventListener("touchstart", (event) => (touchX = event.touches[0].clientX), { passive: true });
+    slider.addEventListener("touchend", (event) => {
+      const delta = event.changedTouches[0].clientX - touchX;
+      if (Math.abs(delta) > 40) {
+        show(current + (delta < 0 ? 1 : -1));
+        start();
+      }
+    });
+
+    slider.addEventListener("mouseenter", stop);
+    slider.addEventListener("mouseleave", start);
+    start();
+  });
+</script>
+
+<style>
+  .testimonials {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-forest);
+  }
+
+  .testimonials__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  /* ---------- Slider ---------- */
+  .testimonials__slider {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding-right: 72px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .testimonials .eyebrow {
+    color: var(--color-lime);
+  }
+
+  .testimonials h2 {
+    color: #fff;
+  }
+
+  .testimonials h2 strong {
+    color: var(--color-lime);
+  }
+
+  .testimonials__dummy {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.4em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #ff6b5e;
+  }
+
+  /* Todas las diapositivas en la misma celda: la altura es la de la más larga */
+  .testimonials__slides {
+    display: grid;
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  .testimonial {
+    grid-area: 1 / 1;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 0.7s var(--ease-out),
+      transform 0.7s var(--ease-out),
+      visibility 0.7s;
+  }
+
+  .testimonial.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .testimonial__stars {
+    display: flex;
+    gap: 6px;
+    color: var(--color-lime);
+  }
+
+  .testimonial blockquote {
+    margin: 0;
+  }
+
+  .testimonial blockquote p {
+    font-size: clamp(20px, 1.7vw, 26px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    color: #fff;
+  }
+
+  .testimonial__author {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .testimonial__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--color-lime);
+    color: var(--color-forest);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .testimonial__name {
+    display: block;
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .testimonial__meta {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .testimonials__dots {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 18px;
+  }
+
+  .testimonials__dot {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out),
+      width 0.4s var(--ease-out);
+  }
+
+  .testimonials__dot:hover {
+    border-color: var(--color-lime);
+  }
+
+  .testimonials__dot.is-active {
+    width: 32px;
+    border-radius: 999px;
+    border-color: var(--color-lime);
+    background: var(--color-lime);
+  }
+
+  /* ---------- Promociones ---------- */
+  .promos {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .promo {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+    padding: 28px 0 28px 72px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .promo + .promo {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .promo:first-child {
+    padding-top: 0;
+  }
+
+  .promo:last-child {
+    padding-bottom: 0;
+  }
+
+  .promo__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .promo__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  .promo:hover .promo__media img {
+    transform: scale(1.06);
+  }
+
+  .promo__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-lime);
+    color: var(--color-black);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .promo__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .promo__eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-lime);
+  }
+
+  .promo__title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .promo__copy {
+    font-size: 16px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .promo__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-lime);
+    transition: gap 0.4s var(--ease-out);
+  }
+
+  .promo:hover .promo__link {
+    gap: 14px;
+  }
+
+  @media (max-width: 1100px) {
+    .testimonials__slider {
+      padding-right: 48px;
+    }
+
+    .promo {
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 20px;
+      padding-left: 48px;
+    }
+  }
+
+  @media (max-width: 920px) {
+    .testimonials__grid {
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+
+    .testimonials__slider {
+      padding-right: 0;
+      padding-bottom: 56px;
+      border-right: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .promo {
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .promo {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .promo__title {
+      font-size: 18px;
+    }
+
+    .promo__copy {
+      font-size: 14px;
+    }
+  }
+</style>

@@ -1,0 +1,244 @@
+---
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+
+// Preguntas de ejemplo (contenido provisional, pendiente de validar con TERZA)
+const faqs = [
+  {
+    q: "¿La instalación está incluida en el precio?",
+    a: "Sí. Todas nuestras cotizaciones incluyen material e instalación profesional, sin costos ocultos. Antes de empezar te entregamos el presupuesto completo por escrito.",
+  },
+  {
+    q: "¿Tiene costo la visita para medir mi espacio?",
+    a: "La visita de asesoría y medición es gratuita dentro del Área Metropolitana de Guadalajara. Un especialista revisa el espacio, toma medidas y te recomienda el producto ideal.",
+  },
+  {
+    q: "¿Cuánto tiempo tarda la instalación?",
+    a: "Depende del producto y de los metros a instalar. Un piso laminado o vinílico de una recámara suele quedar en un día; proyectos más grandes pueden tomar de 2 a 4 días.",
+  },
+  {
+    q: "¿En qué zonas dan servicio?",
+    a: "Instalamos en Guadalajara, Zapopan, San Pedro Tlaquepaque y Tonalá. Si estás en otro municipio cercano, escríbenos y revisamos la disponibilidad.",
+  },
+  {
+    q: "¿Qué garantía tienen los productos y la instalación?",
+    a: "Los productos cuentan con la garantía del fabricante y la mano de obra tiene garantía de instalación por escrito. Si algo no queda bien, regresamos a corregirlo.",
+  },
+  {
+    q: "¿Qué formas de pago aceptan?",
+    a: "Aceptamos tarjetas de crédito y débito, transferencia SPEI y pago en OXXO. Pregunta por los meses sin intereses disponibles con tarjetas participantes.",
+  },
+  {
+    q: "¿Tengo que preparar el espacio antes de la instalación?",
+    a: "Solo te pedimos dejar el área despejada de muebles. Nuestro equipo se encarga de nivelar, instalar y dejar todo limpio al terminar.",
+  },
+];
+
+const whatsappMessage = "Hola, tengo una pregunta sobre la instalación de productos TERZA.";
+const whatsappHref = "https://wa.me/528180209446?text=" + encodeURIComponent(whatsappMessage);
+---
+
+<section class="section faq" id="preguntas-frecuentes">
+  <div class="container faq__grid">
+    <div class="faq__head reveal">
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2>Resolvemos tus <strong>dudas</strong> <span class="faq__dummy">(Información dummy)</span></h2>
+      <p>Lo que más nos preguntan antes de cotizar. ¿No encuentras tu respuesta? Escríbenos y te ayudamos.</p>
+      <a href={whatsappHref} class="btn btn-primary faq__cta" target="_blank" rel="noopener">
+        <WhatsAppIcon size={20} />
+        Preguntar por WhatsApp
+      </a>
+    </div>
+
+    <div class="faq__list reveal">
+      {
+        faqs.map((item, index) => (
+          <details class="faq__item" name="faq" open={index === 0}>
+            <summary>
+              <span class="faq__number">{String(index + 1).padStart(2, "0")}</span>
+              <span class="faq__question">{item.q}</span>
+              <span class="faq__icon" aria-hidden="true" />
+            </summary>
+            <div class="faq__answer">
+              <p>{item.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    background: var(--color-cream);
+  }
+
+  .faq__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 72px;
+    align-items: start;
+  }
+
+  .faq__head {
+    position: sticky;
+    top: calc(var(--header-height) + 32px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+
+  .faq__dummy {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.4em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #d92d20;
+  }
+
+  .faq__head p {
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 420px;
+  }
+
+  .faq__cta {
+    margin-top: 8px;
+  }
+
+  .faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .faq__item {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition:
+      border-color 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out);
+  }
+
+  .faq__item[open] {
+    border-color: var(--color-forest);
+    box-shadow: var(--shadow-md);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 24px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__number {
+    flex: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-forest);
+    opacity: 0.45;
+  }
+
+  .faq__item[open] .faq__number {
+    opacity: 1;
+  }
+
+  .faq__question {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+
+  /* Botón + que gira a × al abrir */
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-mist);
+    transition:
+      background-color 0.4s var(--ease-out),
+      transform 0.4s var(--ease-out);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 2px;
+    margin: -1px 0 0 -7px;
+    border-radius: 2px;
+    background: var(--color-forest);
+  }
+
+  .faq__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item summary:hover .faq__icon {
+    background: var(--color-lime);
+  }
+
+  .faq__item[open] .faq__icon {
+    background: var(--color-lime);
+    transform: rotate(45deg);
+  }
+
+  .faq__answer {
+    padding: 0 24px 24px 56px;
+  }
+
+  .faq__answer p {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 920px) {
+    .faq__grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .faq__head {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .faq__item summary {
+      padding: 18px;
+      gap: 14px;
+    }
+
+    .faq__question {
+      font-size: 16px;
+    }
+
+    .faq__icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .faq__answer {
+      padding: 0 18px 20px 18px;
+    }
+  }
+</style>
