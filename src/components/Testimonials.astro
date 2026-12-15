@@ -60,8 +60,14 @@ const promos = [
 ];
 
 const waBase = "https://wa.me/528180209446?text=";
-const promoHref = (title: string) =>
-  waBase + encodeURIComponent(`Hola, me interesa la promoción de ${title} con instalación incluida.`);
+const promoHref = (promo: (typeof promos)[number]) =>
+  waBase +
+  encodeURIComponent(
+    `Hola, me interesa esta promoción con instalación incluida:\n` +
+      `- Promoción: ${promo.badge}\n` +
+      `- Producto: ${promo.title}\n` +
+      `- Detalle: ${promo.copy}`,
+  );
 
 const initials = (name: string) =>
   name
@@ -135,7 +141,7 @@ const initials = (name: string) =>
           <a
             class="promo reveal"
             style={`--reveal-delay: ${index * 100}ms`}
-            href={promoHref(promo.title)}
+            href={promoHref(promo)}
             target="_blank"
             rel="noopener"
           >
