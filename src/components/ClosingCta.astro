@@ -36,9 +36,12 @@ const whatsappHref = "https://wa.me/528180209446?text=" + encodeURIComponent(wha
 </section>
 
 <style>
-  /* Va justo después de la galería (también blanca): sin espacio arriba para no duplicar el aire */
   .closing {
     background: var(--color-bg);
+  }
+
+  /* Si va justo después de la galería (también blanca), sin espacio arriba para no duplicar el aire */
+  :global(.gallery) + .closing {
     padding-top: 0;
   }
 
